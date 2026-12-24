@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useCart } from '@/contexts/CartContext';
 import { getAdditionalImages, getVideoUrl } from '@/lib/product-metadata';
+import { getAvailability } from '@/lib/availability';
+import { getPackSize } from '@/lib/pack';
 
 interface Category {
   id: string;
@@ -22,6 +24,8 @@ interface Product {
   image_url: string;
   brand: string;
   stock: number;
+  format?: string | null;
+  content_info?: string | null;
   categories: any;
   metadata?: unknown;
   video_url?: string | null;
@@ -49,6 +53,7 @@ export default function CatalogClient({
   const search = searchParams.get('buscar') || '';
   const categorySlug = searchParams.get('categoria') || '';
   const brand = searchParams.get('marca') || ''; // still used for internal search
+  const showSoldOut = searchParams.get('agotados') === '1';
 
   const categoryId = categories.find((c) => c.slug === categorySlug)?.id || '';
 
@@ -59,7 +64,7 @@ export default function CatalogClient({
 
     let query = supabase
       .from('products')
-      .select('id, name, slug, price, compare_price, image_url, brand, stock, categories(name), metadata, video_url', { count: 'exact' })
+      .select('id, name, slug, price, compare_price, image_url, brand, stock, format, content_info, categories(name), metadata, video_url', { count: 'exact' })
       .eq('active', true);
 
     if (search) {
@@ -72,17 +77,21 @@ export default function CatalogClient({
       query = query.eq('brand', brand);
     }
 
+    if (!showSoldOut) {
+      query = query.or('stock.gt.0,metadata->>availability.eq.bajo_pedido');
+    }
+
     query = query.order('name').range(from, to);
 
     const { data, count } = await query;
     setProducts(data || []);
     setTotal(count || 0);
     setLoading(false);
-  }, [page, search, categoryId, brand]);
+  }, [page, search, categoryId, brand, showSoldOut]);
 
   useEffect(() => {
     setPage(1);
-  }, [search, categorySlug, brand]);
+  }, [search, categorySlug, brand, showSoldOut]);
 
   useEffect(() => {
     fetchProducts();
@@ -99,14 +108,16 @@ export default function CatalogClient({
   }
 
   function handleAddToCart(p: Product) {
+    const pack = getPackSize(p);
     addItem({
       id: p.id,
       name: p.name,
       price: p.price,
       image_url: p.image_url,
       slug: p.slug,
-      stock: p.stock,
-    });
+      stock: getAvailability(p).state === 'bajo_pedido' ? 999 : p.stock,
+      pack,
+    }, pack);
     setAddedId(p.id);
     setTimeout(() => setAddedId(null), 1500);
   }
@@ -136,8 +147,16 @@ export default function CatalogClient({
             <option key={c.slug} value={c.slug}>{c.name}</option>
           ))}
         </select>
-        <div className="text-sm text-gray-500 flex items-center">
-          {total} productos encontrados
+        <div className="text-sm text-gray-500 flex items-center justify-between gap-3">
+          <span>{loading ? 'Cargando productos...' : `${total} productos encontrados`}</span>
+          <label className="flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={showSoldOut}
+              onChange={(e) => updateParam('agotados', e.target.checked ? '1' : '')}
+            />
+            Ver agotados
+          </label>
         </div>
       </div>
 
@@ -205,7 +224,12 @@ export default function CatalogClient({
                   {p.name}
                 </Link>
                 <div className="mt-auto pt-1">
-                  {p.compare_price && p.compare_price > p.price ? (
+                  {getPackSize(p) > 1 ? (
+                    <div className="leading-tight">
+                      <p className="text-base font-bold text-gray-900">{formatCLP(p.price * getPackSize(p))}</p>
+                      <p className="text-xs text-gray-500">{getPackSize(p)} unidades · {formatCLP(p.price)} c/u</p>
+                    </div>
+                  ) : p.compare_price && p.compare_price > p.price ? (
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-base font-bold text-gray-900">{formatCLP(p.price)}</span>
                       <span className="text-xs text-gray-400 line-through">{formatCLP(p.compare_price)}</span>
@@ -214,7 +238,7 @@ export default function CatalogClient({
                     <p className="text-base font-bold text-gray-900">{formatCLP(p.price)}</p>
                   )}
                 </div>
-                {p.stock <= 0 ? (
+                {!getAvailability(p).buyable ? (
                   <span className="text-xs text-red-500 font-medium">Agotado</span>
                 ) : (
                   <button

@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       shipping_region,
       shipping_cost,
       payment_method,
-      items,
+      items: requestedItems,
       notes,
     } = body;
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!Array.isArray(requestedItems) || requestedItems.length === 0) {
       return NextResponse.json(
         { error: 'El pedido debe tener al menos un producto' },
         { status: 400 }
@@ -43,6 +43,31 @@ export async function POST(request: Request) {
     }
 
     const supabase = createAdminClient();
+
+    // El precio lo pone la base, no el navegador: así nadie paga menos editando
+    // el pedido ni con un carro guardado de antes de un cambio de precio.
+    const { data: products, error: productsError } = await supabase
+      .from('products')
+      .select('id, price')
+      .eq('active', true)
+      .in('id', requestedItems.map((item: { product_id: string }) => item.product_id));
+    if (productsError) {
+      console.error('Error loading product prices:', productsError);
+      return NextResponse.json({ error: 'Error al revisar los precios' }, { status: 500 });
+    }
+    const prices = new Map((products ?? []).map((p) => [p.id, Number(p.price)]));
+    const invalid = requestedItems.some(
+      (item: { product_id: string; unit_price: number; quantity: number }) =>
+        !Number.isInteger(item.quantity) || item.quantity < 1 ||
+        !prices.get(item.product_id) || prices.get(item.product_id) !== Number(item.unit_price)
+    );
+    if (invalid) {
+      return NextResponse.json(
+        { error: 'El precio de un producto cambió. Vacía el carro y agrégalo de nuevo.' },
+        { status: 409 }
+      );
+    }
+    const items = requestedItems;
 
     // Calculate subtotal from items
     const subtotal = items.reduce(
