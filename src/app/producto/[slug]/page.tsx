@@ -6,6 +6,10 @@ import Footer from '@/components/layout/Footer';
 import ProductDetail from '@/components/product/ProductDetail';
 import ProductCard from '@/components/home/ProductCard';
 
+// Precio y stock siempre desde la base: sin esto queda guardado el valor antiguo.
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+
 const BASE_URL = 'https://www.tenute.cl';
 
 const PRODUCT_FIELDS =
