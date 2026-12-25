@@ -7,6 +7,10 @@ import WholesaleBlock from '@/components/home/WholesaleBlock';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 
+// Precio y stock siempre desde la base: sin esto queda guardado el valor antiguo.
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+
 const BASE_URL = 'https://www.tenute.cl';
 
 export const metadata: Metadata = {
