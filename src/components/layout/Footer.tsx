@@ -31,7 +31,7 @@ export default function Footer() {
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <a
-                href="https://wa.me/56994259157"
+                href="https://wa.me/56994259157?text=Hola%20Tenute"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-white transition-colors inline-flex items-center gap-1"
