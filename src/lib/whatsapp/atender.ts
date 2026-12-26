@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmailViaResend } from '../resend-client';
 import { aProducto, crearTurno, resumenPedido, type Aviso, type FilaProducto, type Pedido, type ProductoAgente } from './agente';
-import { enviarTexto, excluido, puedeEnviar, type Entrada } from './canal';
+import { enviarTexto, excluido, modo, olvidarEnKapso, type Entrada } from './canal';
 import { responder } from './modelo';
 
 const HORA = 3_600_000;
@@ -16,6 +16,10 @@ const MAX_DIARIO = 60;
 
 /** Los botones de tenute.cl parten con este saludo. Lo demás es personal y no se lee ni se guarda. */
 export const esParaTenute = (texto: string | null) => /^[\s¡!]*hola[\s,]+tenute\b/i.test(texto ?? '');
+
+/** true si a este chat nuevo le toca el asistente según el modo. */
+const leToca = (texto: string | null) => esParaTenute(texto)
+  && (modo() === 'produccion' || (modo() === 'prueba' && /tenute[\s,.:]+prueba\b/i.test(texto ?? '')));
 
 const SOLO_TEXTO = 'Por ahora solo puedo leer texto. ¿Me lo escribes?';
 const FALLA = 'Tuve un problema para responderte. Enrique verá tu mensaje y te contestará por este mismo chat.';
@@ -37,7 +41,6 @@ async function leerCatalogo(db: SupabaseClient): Promise<ProductoAgente[]> {
 const escapar = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 async function avisarEnrique(telefono: string, aviso: Aviso, pedido: Pedido, catalogo: ProductoAgente[]) {
-  if (!puedeEnviar(telefono)) return;
   const titulo = aviso.motivo === 'pedido' ? 'Pedido por confirmar' : 'Un cliente necesita que lo veas';
   const lineas = [
     aviso.resumen,
@@ -58,24 +61,32 @@ async function avisarEnrique(telefono: string, aviso: Aviso, pedido: Pedido, cat
 }
 
 export async function atender(db: SupabaseClient, entrada: Entrada, espera = ESPERA_MS): Promise<void> {
-  const { telefono } = entrada;
+  const { telefono, linea } = entrada;
   const conversaciones = () => db.from('whatsapp_conversaciones');
   const mensajes = () => db.from('whatsapp_mensajes');
+
+  /** Espera a que Kapso termine de guardar el mensaje y borra su copia. */
+  const olvidar = async () => {
+    await new Promise((listo) => setTimeout(listo, espera));
+    await olvidarEnKapso(telefono);
+  };
 
   if (entrada.tipo === 'enrique') {
     // Solo cambia conversaciones de Tenute; de los demás chats no queda registro.
     const ahora = new Date().toISOString();
-    await conversaciones().update({ enrique_escribio: ahora, activa_hasta: ahora }).eq('telefono', telefono);
-    return;
+    const { data, error } = await conversaciones()
+      .update({ enrique_escribio: ahora, activa_hasta: ahora }).eq('telefono', telefono).select('telefono');
+    if (error) throw new Error(`conversación: ${error.message}`);
+    return data.length === 0 ? olvidar() : undefined;
   }
-  if (excluido(telefono)) return;
+  if (excluido(telefono)) return olvidar();
 
   const { data: conv, error } = await conversaciones().select('*').eq('telefono', telefono).maybeSingle();
   if (error) throw new Error(`conversación: ${error.message}`);
-  const activa = conv && Date.parse(conv.activa_hasta) > Date.now();
+  const activa = modo() !== 'apagado' && conv && Date.parse(conv.activa_hasta) > Date.now();
   if (!activa) {
     const loVeEnrique = conv?.enrique_escribio && Date.now() - Date.parse(conv.enrique_escribio) < TURNO_DE_ENRIQUE;
-    if (loVeEnrique || !esParaTenute(entrada.texto)) return;
+    if (loVeEnrique || !leToca(entrada.texto)) return conv || esParaTenute(entrada.texto) ? undefined : olvidar();
   }
   // Una conversación nueva parte sin el pedido viejo.
   const { error: errorConv } = await conversaciones().upsert({
@@ -100,7 +111,7 @@ export async function atender(db: SupabaseClient, entrada: Entrada, espera = ESP
     return ultimo.data?.id !== nuevo.id || Date.parse(estado.data?.activa_hasta) <= Date.now();
   };
   const contestar = async (texto: string) => {
-    await enviarTexto(telefono, texto);
+    await enviarTexto(linea, telefono, texto);
     await mensajes().insert({ telefono, rol: 'assistant', texto });
   };
 

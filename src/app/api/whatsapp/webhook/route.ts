@@ -2,14 +2,14 @@ import { NextResponse } from 'next/server';
 import { waitUntil } from '@vercel/functions';
 import { createAdminClient } from '@/lib/supabase';
 import { atender } from '@/lib/whatsapp/atender';
-import { firmaValida, leerAviso } from '@/lib/whatsapp/canal';
+import { firmaValida, leerAviso, secretoAvisos } from '@/lib/whatsapp/canal';
 
 export const maxDuration = 300;
 
 /** Avisos de WhatsApp. Responde de inmediato y atiende después. */
 export async function POST(request: Request) {
   const cuerpo = await request.text();
-  if (!firmaValida(process.env.WHATSAPP_WEBHOOK_SECRET, cuerpo, request.headers.get('x-webhook-signature'))) {
+  if (!firmaValida(secretoAvisos(process.env.WHATSAPP_API_KEY), cuerpo, request.headers.get('x-webhook-signature'))) {
     return NextResponse.json({ error: 'Firma no válida' }, { status: 401 });
   }
   let entradas;

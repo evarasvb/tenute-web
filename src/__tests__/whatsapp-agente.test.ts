@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { aProducto, buscar, crearTurno, INSTRUCCIONES, paraWhatsapp, PEDIDO_VACIO } from '@/lib/whatsapp/agente';
-import { firmaValida, leerAviso, puedeEnviar } from '@/lib/whatsapp/canal';
+import { firmaValida, leerAviso, secretoAvisos } from '@/lib/whatsapp/canal';
 import { atender, esParaTenute } from '@/lib/whatsapp/atender';
 import { responder } from '@/lib/whatsapp/modelo';
 
@@ -108,27 +108,22 @@ describe('canal', () => {
 
   it('separa a clientes de lo que Enrique escribe en su teléfono', () => {
     const aviso = { entry: [{ changes: [
-      { field: 'messages', value: { messages: [{ id: '1', from: '569', type: 'text', text: { body: ' Hola ' } }, { id: '2', from: '569', type: 'audio' }, { id: '3', from: '569', type: 'reaction' }] } },
+      { field: 'messages', value: { metadata: { phone_number_id: '77' }, messages: [{ id: '1', from: '569', type: 'text', text: { body: ' Hola ' } }, { id: '2', from: '569', type: 'audio' }, { id: '3', from: '569', type: 'reaction' }] } },
       { field: 'messages', value: { statuses: [{ id: '1' }] } },
-      { field: 'smb_message_echoes', value: { message_echoes: [{ from: '56994259157', to: '569', id: '4' }] } },
-      { field: 'history', value: { messages: [{ id: '5', from: '569' }] } },
+      { field: 'smb_message_echoes', value: { metadata: { phone_number_id: '77' }, message_echoes: [{ from: '56994259157', to: '569', id: '4' }] } },
+      { field: 'history', value: { metadata: { phone_number_id: '77' }, messages: [{ id: '5', from: '569' }] } },
     ] }] } as never;
     expect(leerAviso(aviso)).toEqual([
-      { tipo: 'cliente', id: '1', telefono: '569', texto: 'Hola' },
-      { tipo: 'cliente', id: '2', telefono: '569', texto: null },
-      { tipo: 'enrique', telefono: '569' },
+      { tipo: 'cliente', linea: '77', id: '1', telefono: '569', texto: 'Hola' },
+      { tipo: 'cliente', linea: '77', id: '2', telefono: '569', texto: null },
+      { tipo: 'enrique', linea: '77', telefono: '569' },
     ]);
   });
 
-  it('no envía nada fuera de producción ni a números fuera de la lista de prueba', () => {
-    const antes = { ...process.env };
-    delete process.env.WHATSAPP_MODO;
-    expect(puedeEnviar('56911112222')).toBe(false);
-    process.env.WHATSAPP_MODO = 'produccion';
-    process.env.WHATSAPP_NUMEROS_PRUEBA = '+56 9 1111 2222';
-    expect(puedeEnviar('56911112222')).toBe(true);
-    expect(puedeEnviar('56933334444')).toBe(false);
-    process.env = antes;
+  it('firma los avisos con un secreto que sale de la clave de Kapso', () => {
+    expect(secretoAvisos(undefined)).toBeUndefined();
+    expect(secretoAvisos('clave')).toMatch(/^[0-9a-f]{64}$/);
+    expect(secretoAvisos('clave')).not.toBe(secretoAvisos('otra'));
   });
 
   it('solo entra cuando el chat parte desde Tenute', () => {
@@ -141,19 +136,41 @@ describe('canal', () => {
   });
 });
 
-describe('chats personales', () => {
-  /** Base que falla si alguien intenta escribir. */
+describe('a quién atiende', () => {
+  const entorno = process.env;
+  let kapso: jest.SpyInstance;
+  beforeEach(() => {
+    process.env = { ...entorno, WHATSAPP_API_KEY: 'k', WHATSAPP_MODO: 'produccion' };
+    kapso = jest.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+  });
+  afterEach(() => { process.env = entorno; kapso.mockRestore(); });
+  const borrados = () => kapso.mock.calls.map(([url, init]) => `${init.method} ${url}`);
+  const BORRA = 'DELETE https://api.kapso.ai/platform/v1/whatsapp/contacts/%2B56911112222';
+
+  /** Base que falla si alguien intenta escribir un mensaje o una conversación. */
   const base = (conv: unknown) => {
     const escrituras: string[] = [];
     const consulta = { select: () => consulta, eq: () => consulta, maybeSingle: async () => ({ data: conv, error: null }) };
-    return { escrituras, db: { from: (t: string) => ({ ...consulta, upsert: () => { escrituras.push(t); throw new Error('escribió'); }, insert: () => { escrituras.push(t); throw new Error('escribió'); } }) } as never };
+    const cambio = { eq: () => cambio, select: async () => ({ data: conv ? [conv] : [], error: null }) };
+    const escribir = (t: string) => () => { escrituras.push(t); throw new Error('escribió'); };
+    return { escrituras, db: { from: (t: string) => ({ ...consulta, update: () => cambio, upsert: escribir(t), insert: escribir(t) }) } as never };
   };
-  const mensaje = (texto: string) => ({ tipo: 'cliente' as const, id: 'w', telefono: '56911112222', texto });
+  const mensaje = (texto: string) => ({ tipo: 'cliente' as const, linea: '77', id: 'w', telefono: '56911112222', texto });
+  const viva = { activa_hasta: new Date(Date.now() + 1e6).toISOString() };
 
-  it('no guarda ni responde un chat que no partió en Tenute', async () => {
+  it('no guarda ni responde un chat personal, y borra la copia de Kapso', async () => {
     const { db, escrituras } = base(null);
     await atender(db, mensaje('Papá, ¿me vas a buscar?'), 0);
+    await atender(db, { tipo: 'enrique', linea: '77', telefono: '56911112222' }, 0);
     expect(escrituras).toEqual([]);
+    expect(borrados()).toEqual([BORRA, BORRA]);
+  });
+
+  it('nunca borra el chat de un cliente de Tenute', async () => {
+    await atender(base(viva).db, { tipo: 'enrique', linea: '77', telefono: '56911112222' }, 0);
+    process.env.WHATSAPP_MODO = 'prueba';
+    await atender(base(null).db, mensaje('Hola Tenute, quiero vasos'), 0);
+    expect(borrados()).toEqual([]);
   });
 
   it('no entra si Enrique está escribiendo en ese chat', async () => {
@@ -162,9 +179,23 @@ describe('chats personales', () => {
     expect(escrituras).toEqual([]);
   });
 
-  it('sí parte con el saludo de tenute.cl', async () => {
+  it.each([
+    ['produccion', 'Hola Tenute', true],
+    [undefined, 'Hola Tenute', false],
+    ['prueba', 'Hola Tenute, quiero vasos de prueba', false],
+    ['prueba', 'Hola Tenute, prueba', true],
+    ['apagado', 'Hola Tenute, prueba', false],
+  ])('en modo %s, "%s": %s', async (modo, texto, entra) => {
+    if (modo) process.env.WHATSAPP_MODO = modo; else delete process.env.WHATSAPP_MODO;
     const { db, escrituras } = base(null);
-    await expect(atender(db, mensaje('Hola Tenute'), 0)).rejects.toThrow('escribió');
-    expect(escrituras).toEqual(['whatsapp_conversaciones']);
+    await atender(db, mensaje(texto), 0).catch(() => {});
+    expect(escrituras).toEqual(entra ? ['whatsapp_conversaciones'] : []);
+  });
+
+  it('apagado calla también las conversaciones en curso', async () => {
+    process.env.WHATSAPP_MODO = 'apagado';
+    const { db, escrituras } = base(viva);
+    await atender(db, mensaje('¿y las resmas?'), 0);
+    expect(escrituras).toEqual([]);
   });
 });
