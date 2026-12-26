@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from 'next/server';
 
 /**
  * Sesión de administrador firmada.
- * Token: v1.<expMs>.<nonce>.<firma HMAC-SHA256(ADMIN_SESSION_SECRET)>.
- * Falla cerrado: sin ADMIN_SESSION_SECRET (>= 32 caracteres) ninguna sesión es válida y no se puede iniciar sesión.
- * Rotar ADMIN_SESSION_SECRET invalida todas las sesiones abiertas.
+ * Token: v1.<expMs>.<nonce>.<firma HMAC-SHA256>.
+ * El secreto es ADMIN_SESSION_SECRET (>= 32 caracteres) o, si no está, uno que sale de la clave de servicio de Supabase.
+ * Falla cerrado: sin ninguno de los dos, ninguna sesión es válida y no se puede iniciar sesión.
+ * Cambiar el secreto invalida todas las sesiones abiertas.
  */
 export const ADMIN_COOKIE = 'admin_session';
 export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 horas
@@ -13,7 +14,11 @@ const TOKEN_VERSION = 'v1';
 
 function getSecret(): string | null {
   const s = process.env.ADMIN_SESSION_SECRET;
-  return s && s.length >= 32 ? s : null;
+  if (s && s.length >= 32) return s;
+  const servicio = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return servicio && servicio.length >= 32
+    ? createHmac('sha256', servicio).update('tenute-sesion-admin').digest('hex')
+    : null;
 }
 
 export function isAdminAuthConfigured(): boolean {
@@ -67,7 +72,8 @@ export function adminCookieOptions(maxAge: number = ADMIN_SESSION_TTL_SECONDS) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict' as const,
+    // 'lax' y no 'strict': Mercado Libre vuelve a /api/ml/callback desde su sitio y necesita la sesión.
+    sameSite: 'lax' as const,
     path: '/',
     maxAge,
   };

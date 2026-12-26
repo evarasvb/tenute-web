@@ -39,8 +39,17 @@ describe('admin-auth', () => {
     expect(verifyAdminSessionToken(t, now + ADMIN_SESSION_TTL_SECONDS * 1000 + 1)).toBe(false);
   });
 
-  it('falla cerrado sin ADMIN_SESSION_SECRET o con secreto corto', () => {
+  it('sin ADMIN_SESSION_SECRET firma con un secreto que sale de la clave de servicio', () => {
+    const viejo = createAdminSessionToken()!;
+    delete process.env.ADMIN_SESSION_SECRET;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 's'.repeat(40);
+    expect(verifyAdminSessionToken(createAdminSessionToken())).toBe(true);
+    expect(verifyAdminSessionToken(viejo)).toBe(false);
+  });
+
+  it('falla cerrado sin ningún secreto o con secreto corto', () => {
     const t = createAdminSessionToken()!;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.ADMIN_SESSION_SECRET;
     expect(createAdminSessionToken()).toBeNull();
     expect(verifyAdminSessionToken(t)).toBe(false);
