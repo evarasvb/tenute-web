@@ -61,18 +61,18 @@ export default function CartClient() {
               <Link href={`/producto/${item.slug}`} className="text-sm font-semibold text-gray-800 hover:text-blue-600 line-clamp-2">
                 {item.name}
               </Link>
-              <p className="text-sm text-gray-500 mt-0.5">{formatCLP(item.price)} c/u</p>
+              <p className="text-sm text-gray-500 mt-0.5">{formatCLP(item.price)} c/u{(item.pack ?? 1) > 1 && ` · paquete de ${item.pack}`}</p>
               <div className="flex items-center gap-3 mt-2">
                 <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
                   <button
-                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                    onClick={() => updateQuantity(item.id, item.quantity - (item.pack ?? 1))}
                     className="px-2.5 py-1 text-gray-600 hover:bg-gray-100 text-sm transition-colors"
                   >
                     -
                   </button>
                   <span className="px-3 py-1 text-sm font-medium min-w-[2.5rem] text-center">{item.quantity}</span>
                   <button
-                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                    onClick={() => updateQuantity(item.id, item.quantity + (item.pack ?? 1))}
                     className="px-2.5 py-1 text-gray-600 hover:bg-gray-100 text-sm transition-colors"
                   >
                     +

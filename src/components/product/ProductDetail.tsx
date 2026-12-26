@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { getAdditionalImages, getVideoUrl, getYouTubeEmbedUrl } from '@/lib/product-metadata';
 import { getAvailability } from '@/lib/availability';
+import { getPackSize } from '@/lib/pack';
 
 function formatCLP(n: number) {
   return n.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
@@ -32,14 +33,16 @@ interface ProductDetailProps {
 
 export default function ProductDetail({ product }: ProductDetailProps) {
   const { addItem } = useCart();
-  const [quantity, setQuantity] = useState(1);
+  const pack = getPackSize(product);
+  const [packs, setPacks] = useState(1);
+  const quantity = packs * pack;
   const [added, setAdded] = useState(false);
 
   const availability = getAvailability(product);
   const inStock = availability.state === 'in_stock';
   const buyable = availability.buyable;
   const bajoPedido = availability.state === 'bajo_pedido';
-  const maxQty = bajoPedido ? 99 : product.stock;
+  const maxPacks = bajoPedido ? 99 : Math.max(1, Math.floor(product.stock / pack));
 
   // Collect all images
   const additionalImages = getAdditionalImages(product as unknown as Record<string, unknown>);
@@ -60,7 +63,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
       price: product.price,
       image_url: product.image_url,
       slug: product.slug,
-      stock: bajoPedido ? 999 : product.stock,
+      stock: bajoPedido ? 99 * pack : product.stock,
+      pack,
     }, quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -148,8 +152,11 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
           {/* Price */}
           <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-gray-900">{formatCLP(product.price)}</span>
-            {product.compare_price && product.compare_price > product.price && (
+            <span className="text-3xl font-bold text-gray-900">{formatCLP(product.price * pack)}</span>
+            {pack > 1 && (
+              <span className="text-sm text-gray-500">paquete de {pack} unidades · {formatCLP(product.price)} c/u</span>
+            )}
+            {pack === 1 && product.compare_price && product.compare_price > product.price && (
               <span className="text-lg text-gray-400 line-through">{formatCLP(product.compare_price)}</span>
             )}
           </div>
@@ -183,14 +190,14 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             <div className="flex items-center gap-3 mt-2">
               <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
                 <button
-                  onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                  onClick={() => setPacks(q => Math.max(1, q - 1))}
                   className="px-3 py-2 text-gray-600 hover:bg-gray-100 transition-colors"
                 >
                   -
                 </button>
-                <span className="px-4 py-2 text-sm font-medium min-w-[3rem] text-center">{quantity}</span>
+                <span className="px-4 py-2 text-sm font-medium min-w-[3rem] text-center">{packs}</span>
                 <button
-                  onClick={() => setQuantity(q => Math.min(maxQty, q + 1))}
+                  onClick={() => setPacks(q => Math.min(maxPacks, q + 1))}
                   className="px-3 py-2 text-gray-600 hover:bg-gray-100 transition-colors"
                 >
                   +
@@ -207,7 +214,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
           {buyable && (
             <a
-              href={`https://wa.me/56994259157?text=${encodeURIComponent(`Hola Tenute 👋 Quiero "${product.name}" - ${formatCLP(product.price)}. ¿Está disponible?`)}`}
+              href={`https://wa.me/56994259157?text=${encodeURIComponent(`Hola Tenute 👋 Quiero ${pack > 1 ? `${quantity} unidades de ` : ''}"${product.name}" - ${formatCLP(product.price * quantity)}. ¿Está disponible?`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 inline-flex items-center justify-center gap-2 w-full py-3 rounded-lg bg-green-500 text-white font-semibold hover:bg-green-600 transition-colors"
@@ -234,8 +241,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
       {buyable && (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 px-4 py-3 flex items-center gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
           <div className="flex flex-col leading-tight">
-            <span className="text-[11px] text-gray-500">{bajoPedido ? availability.label : 'Precio'}</span>
-            <span className="text-lg font-bold text-gray-900">{formatCLP(product.price)}</span>
+            <span className="text-[11px] text-gray-500">{bajoPedido ? availability.label : pack > 1 ? `Paquete de ${pack}` : 'Precio'}</span>
+            <span className="text-lg font-bold text-gray-900">{formatCLP(product.price * pack)}</span>
           </div>
           <button
             onClick={handleAdd}
