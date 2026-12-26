@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/cargar-silla-iso.mjs && next build",
+    "build": "node scripts/revisar-panel.mjs && node scripts/cargar-silla-iso.mjs && next build",
     "start": "next start",
     "lint": "next lint --no-cache",
     "audit:images": "tsx scripts/audit-product-images.ts",
