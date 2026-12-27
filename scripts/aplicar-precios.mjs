@@ -1,18 +1,19 @@
 /**
- * Carga única de precios corregidos (scripts/precios-dic-2026.json).
+ * Carga única de precios corregidos (scripts/precios-26-dic-2026.json).
  *
  * Corre antes de `next build`, solo en el despliegue de producción, con la
  * configuración que la app ya tiene en Vercel. Nunca hace fallar el build.
  *
- * - Cambia un precio solo si el que está en la base es exactamente `antes`.
- * - Solo toca `price`: ni stock, ni costo, ni nombre.
+ * - Cambia un precio solo si el que está en la base es `antes`, redondeado a peso.
+ * - Toca `price` y borra `compare_price`: el tachado viejo mostraría un descuento
+ *   falso (ej. $138 con $7.935 tachado). Ni stock, ni costo, ni nombre.
  * - Deja de actuar después de VENCE, para no pisar cambios posteriores.
- * - Para revertir: intercambiar `antes` y `despues` y mover VENCE.
+ * - Para revertir: intercambiar `antes` y `despues` y mover VENCE (el tachado no vuelve).
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const VENCE = '2026-12-27T00:00:00-03:00';
+const VENCE = '2027-01-03T00:00:00-03:00';
 
 export async function aplicarPrecios(supabase, lista, log = console.log) {
   const r = { cambiados: 0, yaEstaban: 0, distintos: [], noEncontrados: [], errores: [] };
@@ -30,11 +31,11 @@ export async function aplicarPrecios(supabase, lista, log = console.log) {
     if (filas.length !== 1) { r.noEncontrados.push(`${sku} (${filas.length})`); continue; }
     const [p] = filas;
     if (Number(p.price) === despues) { r.yaEstaban++; continue; }
-    if (Number(p.price) !== antes) { r.distintos.push(`${sku}: en vivo ${p.price}, esperado ${antes}`); continue; }
+    if (Math.round(Number(p.price)) !== antes) { r.distintos.push(`${sku}: en vivo ${p.price}, esperado ${antes}`); continue; }
 
     const { data, error } = await supabase
       .from('products')
-      .update({ price: despues })
+      .update({ price: despues, compare_price: null })
       .eq('id', p.id)
       .eq('price', p.price)
       .select('price');
@@ -60,7 +61,7 @@ async function main() {
   if (!url || !key) return console.log('[precios] omitido: falta configuración de la base');
 
   const { createClient } = await import('@supabase/supabase-js');
-  const lista = JSON.parse(fs.readFileSync(new URL('./precios-dic-2026.json', import.meta.url), 'utf8'));
+  const lista = JSON.parse(fs.readFileSync(new URL('./precios-26-dic-2026.json', import.meta.url), 'utf8'));
   await aplicarPrecios(createClient(url, key, { auth: { persistSession: false } }), lista);
 }
 
