@@ -15,6 +15,18 @@ const nextConfig = {
       },
     ],
   },
+  // /casero: app de verduras, archivos estáticos en public/casero
+  async rewrites() {
+    return [{ source: '/casero', destination: '/casero/index.html' }];
+  },
+  async headers() {
+    return [
+      {
+        source: '/casero/sw.js',
+        headers: [{ key: 'Service-Worker-Allowed', value: '/casero' }],
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;
