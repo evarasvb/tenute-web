@@ -1,5 +1,5 @@
 /**
- * Carga única de precios corregidos (scripts/precios-26-dic-2026.json).
+ * Carga única de precios corregidos (scripts/precios-27-dic-2026.json).
  *
  * Corre antes de `next build`, solo en el despliegue de producción, con la
  * configuración que la app ya tiene en Vercel. Nunca hace fallar el build.
@@ -7,6 +7,8 @@
  * - Cambia un precio solo si el que está en la base es `antes`, redondeado a peso.
  * - Toca `price` y borra `compare_price`: el tachado viejo mostraría un descuento
  *   falso (ej. $138 con $7.935 tachado). Ni stock, ni costo, ni nombre.
+ * - Un producto sin código en la base se busca por `slug`.
+ * - Las listas anteriores ya se aplicaron y quedan solo como registro.
  * - Deja de actuar después de VENCE, para no pisar cambios posteriores.
  * - Para revertir: intercambiar `antes` y `despues` y mover VENCE (el tachado no vuelve).
  */
@@ -24,6 +26,12 @@ export async function aplicarPrecios(supabase, lista, log = console.log) {
     const { data, error } = await supabase.from('products').select('id, sku, price').in('sku', skus);
     if (error) throw new Error(`lectura: ${error.message}`);
     for (const p of data) porSku.set(p.sku, [...(porSku.get(p.sku) || []), p]);
+  }
+
+  for (const { sku, slug } of lista.filter((x) => x.slug)) {
+    const { data, error } = await supabase.from('products').select('id, sku, price').in('slug', [slug]);
+    if (error) throw new Error(`lectura: ${error.message}`);
+    porSku.set(sku, data);
   }
 
   for (const { sku, antes, despues } of lista) {
@@ -61,7 +69,7 @@ async function main() {
   if (!url || !key) return console.log('[precios] omitido: falta configuración de la base');
 
   const { createClient } = await import('@supabase/supabase-js');
-  const lista = JSON.parse(fs.readFileSync(new URL('./precios-26-dic-2026.json', import.meta.url), 'utf8'));
+  const lista = JSON.parse(fs.readFileSync(new URL('./precios-27-dic-2026.json', import.meta.url), 'utf8'));
   await aplicarPrecios(createClient(url, key, { auth: { persistSession: false } }), lista);
 }
 
