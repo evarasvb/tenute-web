@@ -12,7 +12,7 @@ export default function CartClient() {
   const { items, removeItem, updateQuantity, clearCart, totalItems, totalPrice } = useCart();
 
   function buildWhatsAppMessage() {
-    let msg = 'Hola, quiero realizar el siguiente pedido:\n\n';
+    let msg = 'Hola Tenute, quiero realizar el siguiente pedido:\n\n';
     items.forEach((item, i) => {
       msg += `${i + 1}. ${item.name} x${item.quantity} — ${formatCLP(item.price * item.quantity)}\n`;
     });

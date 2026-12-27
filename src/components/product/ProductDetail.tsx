@@ -219,7 +219,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
           {!buyable && (
             <a
-              href={`https://wa.me/56994259157?text=${encodeURIComponent(`Hola, me interesa el producto "${product.name}" (${product.sku || 'sin SKU'}) que está agotado. ¿Cuándo tendrán stock?`)}`}
+              href={`https://wa.me/56994259157?text=${encodeURIComponent(`Hola Tenute, me interesa el producto "${product.name}" (${product.sku || 'sin SKU'}) que está agotado. ¿Cuándo tendrán stock?`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary mt-2 text-center"
