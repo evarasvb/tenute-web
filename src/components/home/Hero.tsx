@@ -25,8 +25,8 @@ export default async function Hero() {
             Vasos, tapas, cubiertos, bandejas y artículos de oficina, con stock en bodega. Al detalle y por volumen. Despacho a todo Chile.
           </p>
           <div className="flex flex-wrap gap-3 mt-2">
-            <Link href="/catalogo" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-700 font-bold rounded-lg hover:bg-blue-50 transition-colors">
-              Ver catálogo
+            <Link href="/catalogo?categoria=insumos-desechables" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-700 font-bold rounded-lg hover:bg-blue-50 transition-colors">
+              Ver desechables
             </Link>
             <Link
               href="/#mayorista"
