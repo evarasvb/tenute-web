@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { getAvailability } from '@/lib/availability';
+import { getPackSize } from '@/lib/pack';
 
 function formatCLP(n: number) {
   return n.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
@@ -18,6 +19,8 @@ interface ProductCardProps {
     compare_price?: number | null;
     image_url?: string | null;
     stock?: number;
+    format?: string | null;
+    content_info?: string | null;
     metadata?: unknown;
     categories?: { name: string } | null;
   };
@@ -29,6 +32,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const p = product;
   const stock = p.stock ?? 0;
   const availability = getAvailability(p);
+  const pack = getPackSize(p);
 
   function handleAdd(e: React.MouseEvent) {
     e.preventDefault();
@@ -40,7 +44,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       image_url: p.image_url || null,
       slug: p.slug,
       stock: availability.state === 'bajo_pedido' ? 999 : stock,
-    });
+      pack,
+    }, pack);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   }
@@ -69,7 +74,12 @@ export default function ProductCard({ product }: ProductCardProps) {
           {p.name}
         </Link>
         <div className="mt-auto">
-          {p.compare_price && p.compare_price > p.price ? (
+          {pack > 1 ? (
+            <div className="leading-tight">
+              <p className="text-base font-bold text-gray-900">{formatCLP(p.price * pack)}</p>
+              <p className="text-xs text-gray-500">{pack} unidades · {formatCLP(p.price)} c/u</p>
+            </div>
+          ) : p.compare_price && p.compare_price > p.price ? (
             <div className="flex items-baseline gap-1.5">
               <span className="text-base font-bold text-gray-900">{formatCLP(p.price)}</span>
               <span className="text-xs text-gray-400 line-through">{formatCLP(p.compare_price)}</span>

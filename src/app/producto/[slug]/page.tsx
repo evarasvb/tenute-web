@@ -46,7 +46,7 @@ async function getRelatedProducts(product: {
   id: string | number;
   category_id: number | null;
 }) {
-  const RELATED_FIELDS = 'id, name, slug, price, compare_price, image_url, stock, metadata, categories(name)';
+  const RELATED_FIELDS = 'id, name, slug, price, compare_price, image_url, stock, format, content_info, metadata, categories(name)';
   const collected: any[] = [];
   const seen = new Set<string>([String(product.id)]);
 
@@ -65,6 +65,7 @@ async function getRelatedProducts(product: {
       .select(RELATED_FIELDS)
       .eq('category_id', product.category_id)
       .eq('active', true)
+      .or('stock.gt.0,metadata->>availability.eq.bajo_pedido')
       .neq('id', product.id)
       .not('image_url', 'is', null)
       .neq('image_url', '')
@@ -78,6 +79,7 @@ async function getRelatedProducts(product: {
       .from('products')
       .select(RELATED_FIELDS)
       .eq('active', true)
+      .or('stock.gt.0,metadata->>availability.eq.bajo_pedido')
       .neq('id', product.id)
       .not('image_url', 'is', null)
       .neq('image_url', '')

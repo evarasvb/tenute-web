@@ -11,6 +11,8 @@ export interface CartItem {
   slug: string;
   quantity: number;
   stock: number;
+  /** Unidades por paquete: el carro sube y baja de a paquetes. */
+  pack?: number;
 }
 
 interface CartContextType {
@@ -88,7 +90,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (existing) {
         return prev.map(item =>
           item.id === product.id
-            ? { ...item, quantity: Math.min(item.quantity + quantity, item.stock || 999) }
+            ? { ...item, price: product.price, pack: product.pack, quantity: Math.min(item.quantity + quantity, item.stock || 999) }
             : item
         );
       }
