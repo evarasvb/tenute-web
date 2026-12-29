@@ -7,18 +7,18 @@ const src=(...k)=>'<span class="src">'+k.map(i=>`<a href="${esc(F[i][2])}">${esc
 const G='#6bb544',D='#33802f';
 /* id, nombre, dibujo, color, sombra, grupo, datos, se guarda, otras palabras */
 const P=[
-['lechuga','Lechuga','cab','#8ccf52','#3f8f3a','h','lech hoja inta vegal',0,'costina escarola hidroponica milanesa carola'],
-['acelga','Acelga','hoj',G,D,'h','hoja inta coll'],
+['lechuga','Lechuga','cab','#8ccf52','#3f8f3a','h','lech cu hoja inta vegal',0,'costina escarola hidroponica milanesa carola'],
+['acelga','Acelga','hoj',G,D,'h','ana hoja inta coll'],
 ['espinaca','Espinaca','hoj','#4f9d3f','#266b2a','h','hoja inta',0,'','#a9d07c'],
 ['kale','Kale','hoj','#5c9a72','#2f6248','h','hoja',0,'col rizada','#cfe3c2'],
-['cilantro','Cilantro','hie',G,D,'h','hoja'],
+['cilantro','Cilantro','hie',G,D,'h','ana hoja'],
 ['perejil','Perejil','hie','#3f9142','#22662a','h','hoja'],
 ['apio','Apio','hoj','#a6d46a','#6aa53d','h','coll vegac',0,'','#d5eba8'],
-['repollo','Repollo','cab','#cfe6a4','#84b356','h','indap vegac',0,'col'],
+['repollo','Repollo','cab','#cfe6a4','#84b356','h','ana indap vegac',0,'col'],
 ['tomate','Tomate','red','#e5402a','#b52a18','f','coll'],
 ['papa','Papa','pap','#d9a865','#bb8544','r','inta coll',1],
 ['zanahoria','Zanahoria','zan','#f08a24','#c4650f','r','inta indap vegas'],
-['betarraga','Betarraga','rai','#a3254f','#741436','r','inta',0,'remolacha'],
+['betarraga','Betarraga','rai','#a3254f','#741436','r','anb inta',0,'remolacha'],
 ['cebolla','Cebolla','ceb','#d99a4a','#a8682a','r','',1,'cebollin morada'],
 ['ajo','Ajo','ceb','#efe6ee','#b79ab0','r','',1],
 ['rabanito','Rabanito','rai','#e2436b','#b32648','r','',0,'rabano'],
@@ -29,7 +29,7 @@ const P=[
 ['zapallo','Zapallo','zap','#e8913a','#b8651a','f','',1,'calabaza'],
 ['pimenton','Pimentón y ají','pim','#dc3322','#a82013','f','',0,'morron'],
 ['berenjena','Berenjena','lar','#6b3a7d','#472355','f','',0,'','#a77bb8'],
-['brocoli','Brócoli','bro','#4c9a45','#2d6e30','f',''],
+['brocoli','Brócoli','bro','#4c9a45','#2d6e30','f','anc'],
 ['coliflor','Coliflor','bro','#fbf6e4','#d8ccA0','f',''],
 ['alcachofa','Alcachofa','alc','#8dba6b','#57894a','f','indap'],
 ['congeladas','Verdura congelada','con','#3b8fc4','#1f5f8b','f','cong',1,'arvejas choclo bolsa'],
@@ -40,7 +40,7 @@ const P=[
 ['uva','Uva','uva','#8c4a9c','#643074','u',''],
 ['palta','Palta','pal','#6f9c3d','#2c4a22','u','',0,'aguacate'],
 ['limon','Limón y naranja','pap','#f4dc3c','#d6b51e','u','',0,'citrico mandarina pomelo','#d6b51e']
-].map(a=>({id:a[0],n:a[1],i:a[2],c:a[3],d:a[4],g:a[5],t:a[6].split(' ').filter(Boolean),k:a[7],s:a[8]||'',x:a[9]}));
+].map(a=>({id:a[0],n:a[1],i:a[2],c:a[3],d:a[4],g:a[5],t:a[6].split(' ').filter(k=>T[k]),k:a[7],s:a[8]||'',x:a[9]}));
 const by=id=>P.find(p=>p.id===id);
 const pic=p=>`<svg viewBox="0 0 64 64" aria-hidden="true" style="--c:${p.c};--d:${p.d}${p.x?';--t:'+p.x:''}"><use href="#i-${p.i}"/></svg>`;
 const Q={
@@ -75,7 +75,7 @@ let h=next(p,r).map(k=>`<fieldset><legend>“${Q[k][0]}”</legend>${Q[k][1].fil
 return h};
 const resHTML=p=>{const j=judge(p,S.r[p.id]||{});if(!j)return '';const x=R[j];
 return `<div class="res ${x.tono}"><h2>${esc(x.titulo)}</h2>${x.puntos.length?`<ul class="says">${x.puntos.map(y=>li(...y)).join('')}</ul>`:''}${x.parrafos.map(y=>`<p>${txt(y)}</p>`).join('')}${x.fuentes.length?src(...x.fuentes):''}<small>Depende de lo que te dijeron o de lo que dice la etiqueta. La app no puede comprobarlo.</small><button type="button" class="cta" data-add="${p.id}">Anotar en mi bolsa</button></div>`};
-const prod=p=>{V.innerHTML=`<div><a class="back" href="#verduras">← Todas las verduras</a><div class="prod">${pic(p)}<h2>${p.n}</h2></div></div><div class="two"><section class="ask"><p>Pregunta con confianza y marca lo que te respondan.</p>${S.l?.[p.id]?.t?`<p class="box"><b>Leído de tu foto.</b> ${esc(S.l[p.id].t)}. Revisa que esté bien.</p>`:''}<form class="ask" id="ask" onsubmit="return false">${askHTML(p)}</form><div id="res" aria-live="polite">${resHTML(p)}</div></section><section><h2>Lo que se ha dicho</h2><ul class="says">${p.t.map(k=>li(...T[k])).join('')}${p.t.length?'':`<li>No encontramos análisis publicados ni advertencias sobre este producto en particular. Eso no quiere decir que esté bien ni que esté mal.</li>`}${p.id==='lechuga'?li(...DATOS.lechuga):p.t.length?'<li>No encontramos resultados de laboratorio publicados para este producto.</li>':''}${p.g==='u'?'':li('Lavar bien ayuda con lo que quedó en la superficie, pero no saca lo que la planta ya absorbió.','usach')}</ul></section></div>`;
+const prod=p=>{V.innerHTML=`<div><a class="back" href="#verduras">← Todas las verduras</a><div class="prod">${pic(p)}<h2>${p.n}</h2></div></div><div class="two"><section class="ask"><p>Pregunta con confianza y marca lo que te respondan.</p>${S.l?.[p.id]?.t?`<p class="box"><b>Leído de tu foto.</b> ${esc(S.l[p.id].t)}. Revisa que esté bien.</p>`:''}<form class="ask" id="ask" onsubmit="return false">${askHTML(p)}</form><div id="res" aria-live="polite">${resHTML(p)}</div></section><section><h2>Lo que se ha dicho</h2><ul class="says">${p.t.map(k=>li(...T[k])).join('')}${p.t.length?'':`<li>No encontramos análisis publicados ni advertencias sobre este producto en particular. Eso no quiere decir que esté bien ni que esté mal.</li>`}${p.id==='lechuga'?li(...DATOS.lechuga):p.t.length&&!p.t.some(k=>/^an[abc]$/.test(k))?'<li>No encontramos resultados de laboratorio publicados para este producto.</li>':''}${p.g==='u'?'':li('Lavar bien ayuda con lo que quedó en la superficie, pero no saca lo que la planta ya absorbió.','usach')}</ul></section></div>`;
 $('#ask').onchange=e=>{const r=S.r[p.id]=S.r[p.id]||{};r[e.target.name]=e.target.value;if(e.target.name==='o'){delete r.a;delete r.c}if(e.target.name==='a')delete r.c;const f=e.target.id;$('#ask').innerHTML=askHTML(p);$('#res').innerHTML=resHTML(p);document.getElementById(f)?.focus({preventScroll:true});const go=judge(p,r)?$('#res'):$('#ask').lastElementChild;go.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 const ul=l=>`<ul class="says">${l.map(x=>li(x[0],...x.slice(1).filter(Boolean))).join('')}</ul>`;
 const dicen=()=>{V.innerHTML=`<div class="two"><section><h2>Las autoridades</h2>${ul(AUT)}</section><section><h2>Los especialistas</h2>${ul(ESP)}</section></div><section class="box gap"><h2>Lo que nadie ha aclarado</h2>${ul(FALTA)}</section><div class="two"><section><h2>Dos versiones para leer juntas</h2>${ul(DOS)}</section><section>${zona}</section></div>`};

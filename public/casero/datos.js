@@ -1,10 +1,10 @@
 /* Datos que cambian con las noticias, en JSON puro: solo texto, **negrita** y enlaces https. Las reglas están en src/lib/casero.ts del sitio de Tenute. */
 var DATOS={
 "v":1,
-"revision":"2026-12-29T10:16:00-03:00",
-"revision_texto":"29 de diciembre de 2026, 10:16 (sin el Reporte Mapocho, que no abrió)",
+"revision":"2026-12-29T13:38:00-03:00",
+"revision_texto":"29 de diciembre de 2026, 13:38. El Reporte Mapocho no abrió",
 "aviso":"Se pueden vender de nuevo las lechugas regadas con el Mapocho, salvo las de un predio de María Pinto.",
-"viene":"El Ministerio de Salud espera una contramuestra del predio con restricción para decidir qué sigue ahí. Salud y Agricultura seguirán tomando muestras durante varios meses. También dijo el Gobierno que revisará el riego si hay otro derrame.",
+"viene":"El Ministerio de Salud espera una contramuestra del predio con restricción para decidir qué sigue ahí. La ministra dijo que también faltan los resultados de nuevas muestras. El INTA de la U. de Chile daría a conocer sus análisis el miércoles 30, según el Colegio Médico. Salud y Agricultura seguirán tomando muestras durante varios meses. También dijo el Gobierno que revisará el riego si hay otro derrame.",
 "inicio":"El 26 de diciembre el Gobierno levantó la prohibición de vender lechugas regadas con el Mapocho, salvo en un predio de María Pinto. El origen y el agua de riego son lo que más ayuda a decidir, y eso lo sabe quien te vende.",
 "lechuga":[
 "El 25 de diciembre se informó de 36 productores que debían eliminar 18 hectáreas de lechugas. Según T13, esa orden quedó suspendida, salvo en el predio de la muestra con cobre.",
@@ -13,6 +13,11 @@ var DATOS={
 ],
 "cambio_intro":"En tres días se pasó de “no hay restricciones” a prohibir un tipo de lechuga, y dos días después se levantó la prohibición, salvo en un predio. Por eso importa la fecha de cada dato.",
 "fuentes":{
+"a13":["Achipia, Minuta 13","23 dic","https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B013_-seguimiento-del-riesgo-en-inocuidad-evento-Los-Bronces.pdf"],
+"a15":["Achipia, Minuta 15 actualizada","27 dic","https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B015-actualizada-27-12.pdf"],
+"plan":["Ministerio de Salud","28 dic","https://www.minsal.cl/ministra-chomali-anuncia-plan-para-la-cuenca-del-mapocho-con-enfoque-intersectorial-para-proteger-la-salud-la-seguridad-de-los-alimentos-y-el-medio-ambiente/"],
+"nuevas":["Ministra de Salud, en El Dínamo","28 dic","https://www.eldinamo.cl/pais/2026/12/28/lamento-haber-tenido-que-tomar-esta-decision-ministra-de-salud-por-restriccion-a-la-venta-de-lechugas/"],
+"col2":["Colegio Médico, en La Tercera","28 dic","https://www.latercera.com/nacional/noticia/colmed-mantiene-recomendacion-de-preferir-verduras-congeladas-en-la-poblacion-de-riesgo-hasta-conocer-nuevos-resultados-de-analisis/"],
 "lev":["Ministro de Minería, en ADN","26 dic, 10:02","https://www.adnradio.cl/2026/12/26/tras-apertura-de-bocatomas-gobierno-levanta-restriccion-a-la-venta-de-lechugas-regadas-con-aguas-del-rio-mapocho/"],
 "ms":["Ministerio de Salud","26 dic","https://www.minsal.cl/ministerio-de-salud-restringe-venta-de-lechugas-solo-del-predio-donde-se-detecto-muestra-contaminada/"],
 "cnn":["Ministra de Salud, en CNN Chile","26 dic","https://www.cnnchile.com/pais/crisis-ambiental-por-los-bronces-gobierno-levanta-prohibicion-de-venta-de-lechugas-con-excepcion-de-un-predio-de-maria-pinto/"],
@@ -47,6 +52,10 @@ var DATOS={
 },
 "dicho":{
 "lech":["En una de 12 muestras tomadas el 11 de diciembre, una lechuga tenía cobre sobre lo esperado. Era de un predio de María Pinto, el único que sigue sin poder vender. No hay certeza de que el cobre venga del río: también podría ser del suelo.","min","cnn"],
+"cu":["Achipia publicó tres lechugas de esas muestras. Una tenía 11,1 mg de cobre por kilo, unas 8 veces más que la siguiente. Dice que cumple el límite europeo, que es 150, y no indica de qué comuna es.","a13"],
+"ana":["Achipia midió metales en este producto, en muestras del 10 y 11 de diciembre, y cumplió los límites que revisó. Son muy pocas muestras y no dicen cómo está la que vas a comprar.","a13"],
+"anc":["Achipia midió cuatro muestras de hojas de brócoli, no la cabeza que se vende. Cumplieron los límites que revisó, pero la propia Achipia dice que esa comparación es solo orientativa.","a13"],
+"anb":["Achipia midió dos betarragas del 10 y 11 de diciembre. Una pasó los límites europeos de cadmio y cobre, pero Achipia duda de un dato del laboratorio y pide verificarlo. La otra cumplió, cerca del límite de cadmio.","a13"],
 "hoja":["Las hojas y hierbas (lechuga, acelga, espinaca, kale, cilantro y perejil) son las de mayor preocupación.","hoja"],
 "inta":["Las más sensibles serían lechuga, acelga, espinaca, papas, betarragas y zanahorias, con un riesgo “moderado o bajo” aún sin confirmar.","inta"],
 "indap":["432 pequeños agricultores riegan con el Mapocho 142 hectáreas de hortalizas, entre ellas repollos, zanahorias, alcachofas y lechugas.","indap"],
@@ -54,17 +63,17 @@ var DATOS={
 "vegal":["A Santiago llegan lechugas de fuera: las carola desde Arica y Coquimbo, y otras desde el sur.","vega"],
 "vegac":["A Santiago llegan apio y repollo desde Arica y Coquimbo.","vega"],
 "vegas":["A Santiago llegan zanahorias y choclos desde el sur.","vega"],
-"cong":["El Colegio Médico sugirió comprarlas mientras no hubiera resultados claros. Lo dijo antes del anuncio sobre las lechugas.","col"]
+"cong":["El Colegio Médico recomienda que embarazadas y lactantes las prefieran hasta conocer nuevos resultados.","col2"]
 },
 "respuestas":{
 "fuera":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["El Reporte Mapocho dice que es seguro comer lechugas hidropónicas, regadas con pozo o con otras fuentes que no sean el Mapocho.","Si la riegan con el río Maipo: la Seremi de Salud de Valparaíso informó manganeso sobre la norma de riego en ese río. La ministra de Salud dijo que lo regado con el Maipo también es seguro para comer. No encontramos una prohibición de venta por esto."],"fuentes":["gob","maipo","norma"]},
-"proh":{"tono":"d","titulo":"Se puede vender, salvo la de un predio","puntos":[["**El Ministerio de Salud** mantiene la restricción solo en el predio donde apareció la muestra con cobre, en María Pinto. En los demás la suspendió el 26 de diciembre.","ms","cnn"],["**La ministra de Salud** citó una estimación de Achipia: riesgo de efectos adversos menor al 1%, incluso comiendo mucho. Es un cálculo con modelos, no una prueba de cada lechuga.","ms","dup3"],["**El Reporte Mapocho** dice que es seguro comer las que no se riegan con el Mapocho. También dice que el riesgo de intoxicarse por comer lechugas con cobre elevado es muy bajo.","gob"],["**Falta saber** el resultado de la contramuestra. Tampoco se ha dicho qué predio es, así que si viene de María Pinto, pregunta por el productor.","dup3"],["**El subsecretario de Agricultura** dijo que las lechugas de ese predio eran para la familia y no iban al mercado.","auto"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]},
+"proh":{"tono":"d","titulo":"Se puede vender, salvo la de un predio","puntos":[["**El Ministerio de Salud** mantiene la restricción solo en el predio donde apareció la muestra con cobre, en María Pinto. En los demás la suspendió el 26 de diciembre.","ms","cnn"],["**La ministra de Salud** citó una estimación de Achipia: riesgo de efectos adversos menor al 1%, incluso comiendo mucho. Es un cálculo con modelos, no una prueba de cada lechuga.","ms","dup3"],["**El Reporte Mapocho** dice que es seguro comer las que no se riegan con el Mapocho. También dice que el riesgo de intoxicarse por comer lechugas con cobre elevado es muy bajo.","gob"],["**Falta saber** el resultado de la contramuestra. Tampoco se ha dicho qué predio es, así que si viene de María Pinto, pregunta por el productor.","dup3"],["**El subsecretario de Agricultura** dijo que las lechugas de ese predio eran para la familia y no iban al mercado.","auto"],["**Achipia** informó que, tras reabrir las tomas, el agua de riego seguía con manganeso y cobre sobre la norma. Eso se midió en el agua, no en las lechugas.","a15"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]},
 "orig":{"tono":"n","titulo":"No se sabe con qué agua se regó","puntos":[],"parrafos":["El 24 de diciembre el Ministerio de Salud pidió no comprar lechugas sin origen certificado. El 26 dejó la restricción solo en un predio de María Pinto. No encontramos si ese consejo sigue."],"fuentes":["min","ms"]},
 "reg":{"tono":"","titulo":"No es de la zona del Mapocho","puntos":[],"parrafos":["La emergencia es por el agua del río Mapocho, en la Región Metropolitana. No hay restricción para este producto.","Si la riegan con el río Maipo: la Seremi de Salud de Valparaíso informó manganeso sobre la norma de riego en ese río. La ministra de Salud dijo que lo regado con el Maipo también es seguro para comer. No encontramos una prohibición de venta por esto."],"fuentes":["gob","maipo","norma"]},
 "pozo":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["Según el Ministerio de Agricultura, las hortalizas regadas con agua de pozo no tienen problemas para el consumo."],"fuentes":["pozo"]},
 "otra":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["La emergencia es por el agua del Mapocho. No hay restricción para este producto.","Si la riegan con el río Maipo: la Seremi de Salud de Valparaíso informó manganeso sobre la norma de riego en ese río. La ministra de Salud dijo que lo regado con el Maipo también es seguro para comer. No encontramos una prohibición de venta por esto."],"fuentes":["gob","maipo","norma"]},
 "antes":{"tono":"","titulo":"Es anterior al primer derrame","puntos":[],"parrafos":["El primer derrame fue el 25 de noviembre. Lo cosechado antes no alcanzó a regarse con esa agua."],"fuentes":["cron"]},
-"abre":{"tono":"d","titulo":"Sin prohibición, pero faltan análisis","puntos":[["**El Gobierno** dice que las hortalizas a la venta son seguras.","gob"],["**Achipia** estima un riesgo “insignificante” por cadmio, pero con modelos: falta medirlo en las verduras.","ach"],["**El Colegio Médico** sugirió verduras congeladas mientras no haya datos claros.","col"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]}
+"abre":{"tono":"d","titulo":"Sin prohibición, pero faltan análisis","puntos":[["**El Gobierno** dice que las hortalizas a la venta son seguras.","gob"],["**Achipia** estima un riesgo “insignificante” por cadmio, con modelos. También midió 12 muestras del 10 y 11 de diciembre: 11 cumplieron los límites que revisó y una betarraga los pasó, dato que pide verificar.","a15","a13"],["**Achipia** informó además que, tras reabrir las tomas, el agua de riego seguía con manganeso y cobre sobre la norma. Eso se midió en el agua, no en las verduras.","a15"],["**El Colegio Médico** recomienda que embarazadas y lactantes prefieran verduras congeladas hasta conocer nuevos resultados.","col2"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]}
 },
 "autoridades":[
 ["Las lechugas regadas con el Mapocho se pueden vender otra vez, salvo las del predio donde apareció la muestra con cobre.","ms"],
@@ -72,14 +81,16 @@ var DATOS={
 ["Se pueden comer lechugas hidropónicas, regadas con pozo o con otras fuentes que no sean el Mapocho.","gob"],
 ["Las hortalizas que hoy están en los puntos de venta son seguras.","gob"],
 ["Achipia, la agencia de inocuidad de alimentos, califica el riesgo como “insignificante”. Aclara que es “una predicción bien fundada” y no una verificación.","ach"],
-["El agua del río ya es segura para regar, y por eso se reabrieron todas las tomas de los canales.","abre"],
+["De 12 muestras de verduras del 10 y 11 de diciembre, 11 cumplen los límites que revisó Achipia. Una betarraga pasó los límites europeos de cadmio y cobre, y Achipia pide verificarla porque duda de un dato del laboratorio.","a13"],
+["El agua del río ya es segura para regar, y por eso se reabrieron todas las tomas de los canales.","abre","plan"],
+["Después de reabrir las tomas, el agua de riego seguía con manganeso y cobre sobre la norma, según Achipia. El cadmio estaba en 2% de su límite.","a15"],
 ["La ministra de Salud reconoció que el cobre del agua de riego supera la norma chilena desde hace años, y propone cambiar esa norma.","norma"],
 ["En el río Maipo hay manganeso sobre la norma de riego. Con una sola medición no se puede decir que venga de Los Bronces. Habrá vigilancia de hortalizas, frutas y productos del mar.","vigi"],
 ["Los productos agrícolas regados con el río Maipo también son seguros para el consumo, según la ministra de Salud.","norma"],
 ["No hay pacientes con síntomas de intoxicación por cobre.","min"]
 ],
 "especialistas":[
-["El Colegio Médico sugirió verduras congeladas: “No hay claridad y por lo tanto no hay seguridad”.","col"],
+["El Colegio Médico mantiene su recomendación para embarazadas y lactantes: preferir verduras congeladas hasta conocer nuevos resultados.","col2"],
 ["Las hojas y hierbas son las de mayor preocupación.","hoja"],
 ["Las hojas, papas, betarragas y zanahorias serían las más sensibles, con un riesgo “moderado o bajo” aún sin confirmar.","inta"],
 ["Mirarla no basta: la apariencia de una planta no permite saber si está contaminada.","alb"],
@@ -87,16 +98,18 @@ var DATOS={
 ["Los metales pueden quedarse décadas en el suelo.","suelo"]
 ],
 "falta":[
-["Cuánto cobre tenía la lechuga.","dup"],
+["Qué mostrarán las nuevas muestras de hortalizas y suelos que tomó Salud.","nuevas"],
+["Si se confirma el resultado de la betarraga que pasó los límites europeos.","a13"],
 ["Qué predio de María Pinto sigue con restricción y quién es el productor.","dup3"],
 ["Qué dirá la contramuestra de ese predio.","ms"],
 ["Si ese cobre vino del río o ya estaba en el suelo.","min"],
-["Qué puestos o marcas venden verduras regadas con el Mapocho. No hay una lista pública.","tvn"],
-["Qué otras verduras había en las 12 muestras. No lo encontramos publicado.",""]
+["Qué puestos o marcas venden verduras regadas con el Mapocho. No hay una lista pública.","tvn"]
 ],
 "dos":[
 ["El Gobierno dice que las tomas se cerraron antes de que llegara el derrame del 19 de diciembre, así que los cultivos no se regaron con esa agua.","gob"],
-["El ministro de Agricultura confirmó que antes, desde el 25 de noviembre, sí se regó con agua contaminada, y que no fue a niveles riesgosos para la salud.","campos"]
+["El ministro de Agricultura confirmó que antes, desde el 25 de noviembre, sí se regó con agua contaminada, y que no fue a niveles riesgosos para la salud.","campos"],
+["La ministra de Salud dijo que el agua de riego está incluso mejor que sus niveles históricos y que es segura para las hortalizas.","plan"],
+["Achipia informó que, en las muestras de agua del 23 al 26 de diciembre, el manganeso pasó la norma de riego en 68 de 80 y el cobre en 58 de 81.","a15"]
 ],
 "zona":[
 ["El Monte",21],
@@ -113,6 +126,7 @@ var DATOS={
 ["21 dic","Salud: no hay restricciones para comprar alimentos ni motivo para evitar comunas.","m21",0],
 ["22 dic","Agricultura confirma que se regó con agua contaminada desde el 25 de noviembre y descarta riesgo para la salud.","campos",0],
 ["23 dic","El Colegio Médico pide los resultados y sugiere verduras congeladas.","col",0],
+["23 dic","Una minuta de Achipia detalla las 12 muestras de verduras: 11 cumplen los límites que revisó y una betarraga queda por verificar.","a13",1],
 ["24 dic","Llegan los resultados del día 11. Salud frena la venta de lechugas regadas con el Mapocho.","min",1],
 ["25 dic","Agricultura identifica a 36 productores que deben eliminar 18 hectáreas de lechugas.","c36",1],
 ["25 dic","A las 21:00 se anuncia la reapertura de todas las tomas de riego. La prohibición de las lechugas sigue.","abre",1],
@@ -120,6 +134,9 @@ var DATOS={
 ["26 dic","Salud aclara que la restricción sigue en un solo predio, donde apareció la muestra con cobre, y espera una contramuestra.","ms",1],
 ["26 dic","Queda suspendida la orden de eliminar lechugas, salvo en ese predio.","t13",0],
 ["26 dic","La Seremi de Salud de Valparaíso informa manganeso sobre la norma de riego en el río Maipo y anuncia vigilancia de frutas y verduras.","maipo",1],
-["27 dic","Agricultura dice que las lechugas del predio con restricción eran para consumo de la familia.","auto",0]
+["27 dic","Agricultura dice que las lechugas del predio con restricción eran para consumo de la familia.","auto",0],
+["27 dic","Achipia informa que, tras reabrir las tomas, el agua de riego sigue con manganeso y cobre sobre la norma.","a15",1],
+["28 dic","La ministra de Salud anuncia un plan de largo plazo para la cuenca del Mapocho y dice que el agua de riego es segura para las hortalizas.","plan",0],
+["28 dic","El Colegio Médico mantiene su recomendación de verduras congeladas para embarazadas y lactantes.","col2",0]
 ]
 };
