@@ -66,9 +66,9 @@ export default function HomePage() {
       <Navbar />
       <main>
         <Hero />
+        <FeaturedProducts />
         <FeriaBanner />
         <Categories />
-        <FeaturedProducts />
         <WholesaleBlock />
       </main>
       <Footer />
