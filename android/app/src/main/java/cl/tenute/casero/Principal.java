@@ -1,6 +1,5 @@
 package cl.tenute.casero;
 
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -24,8 +23,10 @@ import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
+
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.RequiresApi;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -35,12 +36,18 @@ import java.util.Collections;
  * La página viaja dentro de la app y abre sin señal. De internet solo se pide /api/casero,
  * los datos del día; si no llegan, quedan los últimos guardados o los que trae la app.
  */
-public class Principal extends Activity {
+public class Principal extends ComponentActivity {
     static final String SITIO = "www.tenute.cl", INICIO = "https://" + SITIO + "/casero";
     /** La página usa colores que el visor web entiende desde esta versión (marzo de 2024). */
     static final int VISOR_MINIMO = 123;
     WebView web;
-    private OnBackInvokedCallback atras;
+    /** El gesto de volver retrocede dentro de la app; en la primera pantalla la cierra. */
+    private final OnBackPressedCallback atras = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            web.goBack();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle guardado) {
@@ -76,6 +83,7 @@ public class Principal extends Activity {
         todo.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         todo.addView(abajo, new LinearLayout.LayoutParams(-1, 0));
         setContentView(todo);
+        getOnBackPressedDispatcher().addCallback(this, atras);
         if (Build.VERSION.SDK_INT >= 35) bordes(todo, arriba, abajo);
 
         if (guardado == null || web.restoreState(guardado) == null) web.loadUrl(INICIO);
@@ -92,6 +100,7 @@ public class Principal extends Activity {
     }
 
     /** Desde Android 15 la app ocupa toda la pantalla: deja libres la barra de estado, la de abajo y el teclado. */
+    @RequiresApi(35)
     private void bordes(View todo, View arriba, View abajo) {
         todo.setOnApplyWindowInsetsListener((v, i) -> {
             Insets b = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -120,24 +129,6 @@ public class Principal extends Activity {
     protected void onDestroy() {
         if (web != null) web.destroy();
         super.onDestroy();
-    }
-
-    /** Android 12 y anteriores. Desde Android 13 se usa el gesto nuevo, ver volver(). */
-    @Override
-    public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
-    }
-
-    private void volver() {
-        if (Build.VERSION.SDK_INT < 33) return;
-        if (web.canGoBack() && atras == null) {
-            atras = () -> web.goBack();
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, atras);
-        } else if (!web.canGoBack() && atras != null) {
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(atras);
-            atras = null;
-        }
     }
 
     private void abrirFuera(Uri u) {
@@ -188,7 +179,7 @@ public class Principal extends Activity {
 
         @Override
         public void doUpdateVisitedHistory(WebView v, String url, boolean recarga) {
-            volver();
+            atras.setEnabled(v.canGoBack());
         }
 
         /** El botón “Copiar para WhatsApp” copia y además abre el menú de compartir del teléfono. */

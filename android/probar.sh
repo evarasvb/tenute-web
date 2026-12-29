@@ -23,4 +23,5 @@ adb logcat -d | grep -E 'FATAL|AndroidRuntime|chromium' > salida/registro-$api.t
 adb shell dumpsys meminfo cl.tenute.casero | head -40 > salida/memoria-$api.txt
 adb shell cmd uimode night yes; sleep 3; adb exec-out screencap -p > salida/oscuro-$api.png
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell input swipe 540 1500 540 300 200; sleep 4; adb exec-out screencap -p > salida/icono-$api.png
+head -20 salida/registro-$api.txt; grep -E "TOTAL PSS|Graphics" salida/memoria-$api.txt; ls -l salida salida/capturas app/build/outputs/bundle/release
 exit $mal
