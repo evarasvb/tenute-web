@@ -1,19 +1,20 @@
 /**
- * Carga única de las fotos correctas de desechables (scripts/fotos-correctas-28-dic-2026.json),
- * tomadas de la ficha del proveedor de cada código y revisadas una por una.
+ * Carga única de fotos del proveedor (scripts/foto-bandeja-6.json), revisadas a ojo
+ * contra el código, el nombre y el material de cada producto.
  *
  * Corre antes de `next build`, solo en el despliegue de producción, con la
  * configuración que la app ya tiene en Vercel. Nunca hace fallar el build.
  *
- * - Toca solo `image_url`, y solo si el producto sigue sin foto: nunca pisa otra.
- * - Guarda cada foto en el almacenamiento con un nombre nuevo; no reemplaza archivos.
- * - Para deshacer: dejar `image_url` en null en los productos listados.
+ * - Toca solo `image_url`. Pisa una foto existente solo en los productos marcados
+ *   `reemplaza`, y nunca una que ya venga de esta carga (`proveedor/`).
+ * - Guarda cada foto en el almacenamiento con un nombre nuevo; no reemplaza ni borra archivos.
+ * - Para deshacer: volver a poner la dirección anterior, que queda en el registro del build.
  * - Deja de actuar después de VENCE.
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const VENCE = '2026-12-28T23:59:00-03:00';
+const VENCE = '2026-12-29T23:59:00-03:00';
 const MAX = 5 * 1024 * 1024;
 const BUCKET = 'products';
 
@@ -72,7 +73,8 @@ export async function ponerFotos(supabase, lista, log = console.log) {
     const { slug } = item;
     const filas = data.filter((p) => p.slug === slug);
     if (filas.length !== 1) { r.noEncontrados.push(`${slug} (${filas.length})`); continue; }
-    if (filas[0].image_url) { r.yaTenian++; continue; }
+    const antes = filas[0].image_url || null;
+    if (antes && (!item.reemplaza || antes.includes(`/${BUCKET}/proveedor/`))) { r.yaTenian++; continue; }
     try {
       const { b, t } = await mejorFoto(item);
       const ruta = `proveedor/${slug}.${t[1]}`;
@@ -80,15 +82,14 @@ export async function ponerFotos(supabase, lista, log = console.log) {
       if (sub.error && !/exist/i.test(sub.error.message)) throw new Error(`subida: ${sub.error.message}`);
       const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(ruta);
 
-      const { data: hecho, error: err } = await supabase
-        .from('products')
-        .update({ image_url: pub.publicUrl })
-        .eq('id', filas[0].id)
-        .is('image_url', null)
-        .select('image_url');
+      const cambio = supabase.from('products').update({ image_url: pub.publicUrl }).eq('id', filas[0].id);
+      const { data: hecho, error: err } = await (antes
+        ? cambio.eq('image_url', antes)
+        : cambio.is('image_url', null)
+      ).select('image_url');
       if (err || hecho.length !== 1) throw new Error(err?.message || 'sin cambio');
       r.puestas++;
-      log(`[fotos] puesta ${slug} | ${BUCKET}/${ruta} | ${b.length} bytes`);
+      log(`[fotos] puesta ${slug} | ${BUCKET}/${ruta} | ${b.length} bytes | antes: ${antes}`);
     } catch (e) {
       r.errores.push(`${slug}: ${e.message}`);
     }
@@ -108,7 +109,7 @@ async function main() {
   if (!url || !key) return console.log('[fotos] omitido: falta configuración de la base');
 
   const { createClient } = await import('@supabase/supabase-js');
-  const lista = JSON.parse(fs.readFileSync(new URL('./fotos-correctas-28-dic-2026.json', import.meta.url), 'utf8'));
+  const lista = JSON.parse(fs.readFileSync(new URL('./foto-bandeja-6.json', import.meta.url), 'utf8'));
   await ponerFotos(createClient(url, key, { auth: { persistSession: false } }), lista);
 }
 
