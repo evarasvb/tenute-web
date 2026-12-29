@@ -1,8 +1,8 @@
 /* Datos que cambian con las noticias, en JSON puro: solo texto, **negrita** y enlaces https. Las reglas están en src/lib/casero.ts del sitio de Tenute. */
 var DATOS={
 "v":1,
-"revision":"2026-12-27T10:15:00-03:00",
-"revision_texto":"27 de diciembre de 2026, 10:15",
+"revision":"2026-12-29T10:16:00-03:00",
+"revision_texto":"29 de diciembre de 2026, 10:16 (sin el Reporte Mapocho, que no abrió)",
 "aviso":"Se pueden vender de nuevo las lechugas regadas con el Mapocho, salvo las de un predio de María Pinto.",
 "viene":"El Ministerio de Salud espera una contramuestra del predio con restricción para decidir qué sigue ahí. Salud y Agricultura seguirán tomando muestras durante varios meses. También dijo el Gobierno que revisará el riego si hay otro derrame.",
 "inicio":"El 26 de diciembre el Gobierno levantó la prohibición de vender lechugas regadas con el Mapocho, salvo en un predio de María Pinto. El origen y el agua de riego son lo que más ayuda a decidir, y eso lo sabe quien te vende.",
@@ -18,6 +18,10 @@ var DATOS={
 "cnn":["Ministra de Salud, en CNN Chile","26 dic","https://www.cnnchile.com/pais/crisis-ambiental-por-los-bronces-gobierno-levanta-prohibicion-de-venta-de-lechugas-con-excepcion-de-un-predio-de-maria-pinto/"],
 "t13":["T13","26 dic","https://www.t13.cl/noticia/nacional/ministro-agricultura-responde-cuestionamientos-por-orden-eliminar-lechugas-tras-26-12-2026"],
 "dup3":["Duplos","27 dic","https://duplos.cl/actualidad/lechugas-mapocho-maria-pinto-predio-restriccion-venta-productos-autorizados/298696/2026/12/27/"],
+"auto":["Subsecretario de Agricultura, en T13","27 dic, 15:30","https://www.t13.cl/noticia/nacional/gobierno-da-detalles-sobre-produccion-del-predio-una-lechuga-contaminada-no-iba-27-12-2026"],
+"maipo":["Seremi de Salud de Valparaíso, en BioBioChile","26 dic, 22:18","https://www.biobiochile.cl/noticias/nacional/region-de-valparaiso/2026/12/26/seremi-de-salud-de-valparaiso-informa-que-nivel-de-manganeso-en-rio-maipo-esta-sobre-la-norma-de-riego.shtml"],
+"vigi":["Seremi de Salud de Valparaíso, en Cooperativa","27 dic, 14:11","https://www.cooperativa.cl/noticias/pais/region-de-valparaiso/valparaiso-seremi-de-salud-refuerza-controles-sanitarios-ante/2026-12-27/134646.html"],
+"norma":["Ministra de Salud, en El Mostrador","27 dic","https://www.elmostrador.cl/noticias/pais/2026/12/27/crisis-del-mapocho-chomali-reconoce-decadas-de-exceso-de-cobre-en-aguas-de-riego-y-plantea-cambios/"],
 "gob":["Gobierno de Chile, Reporte Mapocho","26 dic","https://www.gob.cl/reportemapocho/"],
 "min":["Ministerio de Salud","24 dic","https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/"],
 "m21":["Ministerio de Salud, en 24 Horas","21 dic","https://www.24horas.cl/actualidad/nacional/rio-mapocho-minsal-aclara-que-alimentos-pueden-consumir"],
@@ -53,12 +57,12 @@ var DATOS={
 "cong":["El Colegio Médico sugirió comprarlas mientras no hubiera resultados claros. Lo dijo antes del anuncio sobre las lechugas.","col"]
 },
 "respuestas":{
-"fuera":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["El Reporte Mapocho dice que es seguro comer lechugas hidropónicas, regadas con pozo o con otras fuentes que no sean el Mapocho."],"fuentes":["gob"]},
-"proh":{"tono":"d","titulo":"Se puede vender, salvo la de un predio","puntos":[["**El Ministerio de Salud** mantiene la restricción solo en el predio donde apareció la muestra con cobre, en María Pinto. En los demás la suspendió el 26 de diciembre.","ms","cnn"],["**La ministra de Salud** citó una estimación de Achipia: riesgo de efectos adversos menor al 1%, incluso comiendo mucho. Es un cálculo con modelos, no una prueba de cada lechuga.","ms","dup3"],["**El Reporte Mapocho** dice que es seguro comer las que no se riegan con el Mapocho. También dice que el riesgo de intoxicarse por comer lechugas con cobre elevado es muy bajo.","gob"],["**Falta saber** el resultado de la contramuestra. Tampoco se ha dicho qué predio es, así que si viene de María Pinto, pregunta por el productor.","dup3"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]},
+"fuera":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["El Reporte Mapocho dice que es seguro comer lechugas hidropónicas, regadas con pozo o con otras fuentes que no sean el Mapocho.","Si la riegan con el río Maipo: la Seremi de Salud de Valparaíso informó manganeso sobre la norma de riego en ese río. La ministra de Salud dijo que lo regado con el Maipo también es seguro para comer. No encontramos una prohibición de venta por esto."],"fuentes":["gob","maipo","norma"]},
+"proh":{"tono":"d","titulo":"Se puede vender, salvo la de un predio","puntos":[["**El Ministerio de Salud** mantiene la restricción solo en el predio donde apareció la muestra con cobre, en María Pinto. En los demás la suspendió el 26 de diciembre.","ms","cnn"],["**La ministra de Salud** citó una estimación de Achipia: riesgo de efectos adversos menor al 1%, incluso comiendo mucho. Es un cálculo con modelos, no una prueba de cada lechuga.","ms","dup3"],["**El Reporte Mapocho** dice que es seguro comer las que no se riegan con el Mapocho. También dice que el riesgo de intoxicarse por comer lechugas con cobre elevado es muy bajo.","gob"],["**Falta saber** el resultado de la contramuestra. Tampoco se ha dicho qué predio es, así que si viene de María Pinto, pregunta por el productor.","dup3"],["**El subsecretario de Agricultura** dijo que las lechugas de ese predio eran para la familia y no iban al mercado.","auto"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]},
 "orig":{"tono":"n","titulo":"No se sabe con qué agua se regó","puntos":[],"parrafos":["El 24 de diciembre el Ministerio de Salud pidió no comprar lechugas sin origen certificado. El 26 dejó la restricción solo en un predio de María Pinto. No encontramos si ese consejo sigue."],"fuentes":["min","ms"]},
-"reg":{"tono":"","titulo":"No es de la zona del Mapocho","puntos":[],"parrafos":["La emergencia es por el agua del río Mapocho, en la Región Metropolitana. No hay restricción para este producto."],"fuentes":["gob"]},
+"reg":{"tono":"","titulo":"No es de la zona del Mapocho","puntos":[],"parrafos":["La emergencia es por el agua del río Mapocho, en la Región Metropolitana. No hay restricción para este producto.","Si la riegan con el río Maipo: la Seremi de Salud de Valparaíso informó manganeso sobre la norma de riego en ese río. La ministra de Salud dijo que lo regado con el Maipo también es seguro para comer. No encontramos una prohibición de venta por esto."],"fuentes":["gob","maipo","norma"]},
 "pozo":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["Según el Ministerio de Agricultura, las hortalizas regadas con agua de pozo no tienen problemas para el consumo."],"fuentes":["pozo"]},
-"otra":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["La duda es por el agua del Mapocho. No hay restricción para este producto."],"fuentes":["gob"]},
+"otra":{"tono":"","titulo":"No depende del Mapocho","puntos":[],"parrafos":["La emergencia es por el agua del Mapocho. No hay restricción para este producto.","Si la riegan con el río Maipo: la Seremi de Salud de Valparaíso informó manganeso sobre la norma de riego en ese río. La ministra de Salud dijo que lo regado con el Maipo también es seguro para comer. No encontramos una prohibición de venta por esto."],"fuentes":["gob","maipo","norma"]},
 "antes":{"tono":"","titulo":"Es anterior al primer derrame","puntos":[],"parrafos":["El primer derrame fue el 25 de noviembre. Lo cosechado antes no alcanzó a regarse con esa agua."],"fuentes":["cron"]},
 "abre":{"tono":"d","titulo":"Sin prohibición, pero faltan análisis","puntos":[["**El Gobierno** dice que las hortalizas a la venta son seguras.","gob"],["**Achipia** estima un riesgo “insignificante” por cadmio, pero con modelos: falta medirlo en las verduras.","ach"],["**El Colegio Médico** sugirió verduras congeladas mientras no haya datos claros.","col"]],"parrafos":["Con esto, la decisión es tuya."],"fuentes":[]}
 },
@@ -69,6 +73,9 @@ var DATOS={
 ["Las hortalizas que hoy están en los puntos de venta son seguras.","gob"],
 ["Achipia, la agencia de inocuidad de alimentos, califica el riesgo como “insignificante”. Aclara que es “una predicción bien fundada” y no una verificación.","ach"],
 ["El agua del río ya es segura para regar, y por eso se reabrieron todas las tomas de los canales.","abre"],
+["La ministra de Salud reconoció que el cobre del agua de riego supera la norma chilena desde hace años, y propone cambiar esa norma.","norma"],
+["En el río Maipo hay manganeso sobre la norma de riego. Con una sola medición no se puede decir que venga de Los Bronces. Habrá vigilancia de hortalizas, frutas y productos del mar.","vigi"],
+["Los productos agrícolas regados con el río Maipo también son seguros para el consumo, según la ministra de Salud.","norma"],
 ["No hay pacientes con síntomas de intoxicación por cobre.","min"]
 ],
 "especialistas":[
@@ -111,6 +118,8 @@ var DATOS={
 ["25 dic","A las 21:00 se anuncia la reapertura de todas las tomas de riego. La prohibición de las lechugas sigue.","abre",1],
 ["26 dic","El Gobierno levanta la prohibición de vender lechugas regadas con el Mapocho.","lev",1],
 ["26 dic","Salud aclara que la restricción sigue en un solo predio, donde apareció la muestra con cobre, y espera una contramuestra.","ms",1],
-["26 dic","Queda suspendida la orden de eliminar lechugas, salvo en ese predio.","t13",0]
+["26 dic","Queda suspendida la orden de eliminar lechugas, salvo en ese predio.","t13",0],
+["26 dic","La Seremi de Salud de Valparaíso informa manganeso sobre la norma de riego en el río Maipo y anuncia vigilancia de frutas y verduras.","maipo",1],
+["27 dic","Agricultura dice que las lechugas del predio con restricción eran para consumo de la familia.","auto",0]
 ]
 };

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { HOJA, elegirDatos } from '@/lib/casero';
+import { HOJA, PESTANA, elegirDatos } from '@/lib/casero';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +9,7 @@ const sinDatos = () => NextResponse.json({ error: 'sin datos nuevos' }, { status
 export async function GET() {
   if (!HOJA) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'public, s-maxage=3600' } });
   try {
-    const r = await fetch(`https://docs.google.com/spreadsheets/d/${HOJA}/export?format=csv&gid=0`, {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${HOJA}/export?format=csv&gid=${PESTANA}`, {
       cache: 'no-store',
       signal: AbortSignal.timeout(5000),
     });

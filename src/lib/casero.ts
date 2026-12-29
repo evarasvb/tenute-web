@@ -1,13 +1,15 @@
 /**
  * Datos de la app de verduras (/casero).
  *
- * La revisión diaria agrega una fila a una hoja de Google: columna A, la fecha; columna B, todos los
- * datos en JSON. Aquí se lee la hoja y se elige la fila buena más nueva. Una fila dañada se salta,
- * así que el sitio sigue mostrando la última que estaba bien.
+ * La revisión diaria agrega una fila a una hoja de Google: columna A, la fecha; columna B, los datos que
+ * cambian, en JSON. Aquí se juntan las filas en orden. Una fila dañada se salta, así que el sitio sigue
+ * mostrando los últimos datos que estaban bien.
  */
 
 // Id de la hoja (va en su enlace). Vacío = apagado: la app usa los datos que vienen con el sitio.
-export const HOJA = '';
+export const HOJA = '1cqteMn7CGsQIjfoqTFDl0zQpDoPtRqIR7OemLZRfQ8E';
+// Id de la pestaña «datos».
+export const PESTANA = 376781659;
 
 const RESPUESTAS = ['fuera', 'proh', 'orig', 'reg', 'pozo', 'otra', 'antes', 'abre'];
 const DICHO = ['lech', 'hoja', 'inta', 'indap', 'coll', 'vegal', 'vegac', 'vegas', 'cong'];
@@ -121,23 +123,43 @@ export function leerCsv(s: string): string[][] {
   return filas;
 }
 
-/** La fila buena con la revisión más nueva, y qué filas se saltaron y por qué. */
+/** Pone los cambios de una fila sobre los datos anteriores. Las listas se reemplazan enteras. */
+function juntar(base: Obj, cambios: Obj): Obj {
+  const d: Obj = { ...base, ...cambios };
+  for (const k of ['fuentes', 'dicho', 'respuestas']) {
+    const [a, b] = [base[k], cambios[k]];
+    if (esObj(a) && esObj(b)) d[k] = { ...a, ...b };
+  }
+  return d;
+}
+
+/**
+ * Recorre la hoja en orden. La primera fila trae todos los datos; las siguientes, solo lo que cambia
+ * (siempre con la fecha de revisión). Una fila que deja los datos mal, o más viejos, se salta entera.
+ */
 export function elegirDatos(csv: string, ahora = Date.now()): { datos: Obj | null; malas: string[] } {
   let datos: Obj | null = null;
   const malas: string[] = [];
-  leerCsv(csv).forEach((fila, i) => {
-    const celda = (fila[1] || '').trim();
-    if (!celda || (i === 0 && !celda.startsWith('{'))) return;
-    let d: unknown;
+  const filas = leerCsv(csv);
+  for (let i = 0; i < filas.length; i++) {
+    const celda = (filas[i][1] || '').trim();
+    if (!celda || (i === 0 && !celda.startsWith('{'))) continue;
+    let r: unknown;
     try {
-      d = JSON.parse(celda);
+      r = JSON.parse(celda);
     } catch {
       malas.push(`fila ${i + 1}: no es JSON`);
-      return;
+      continue;
     }
-    const m = revisarDatos(d, ahora);
-    if (m) malas.push(`fila ${i + 1}: ${m}`);
-    else if (!datos || Date.parse((d as Obj).revision as string) >= Date.parse(datos.revision as string)) datos = d as Obj;
-  });
+    if (!esObj(r) || typeof r.revision !== 'string' || typeof r.revision_texto !== 'string') {
+      malas.push(`fila ${i + 1}: sin fecha de revisión`);
+      continue;
+    }
+    const d: Obj = datos ? juntar(datos, r) : r;
+    const problema = revisarDatos(d, ahora);
+    if (problema) malas.push(`fila ${i + 1}: ${problema}`);
+    else if (datos && Date.parse(d.revision as string) < Date.parse(datos.revision as string)) malas.push(`fila ${i + 1}: más vieja que la anterior`);
+    else datos = d;
+  }
   return { datos, malas };
 }

@@ -47,15 +47,27 @@ describe('datos de /casero', () => {
     expect(leerCsv('a,"b ""c"", d\ne"\r\nf,g')).toEqual([['a', 'b "c", d\ne'], ['f', 'g']]);
   });
 
-  it('usa la fila buena más nueva y salta las dañadas', () => {
-    const nueva = con((d) => (d.revision = '2026-12-28T10:20:00-03:00'));
-    const mala = con((d) => {
-      d.revision = '2026-12-29T10:20:00-03:00';
-      delete d.aviso;
-    });
-    const r = elegirDatos(csv(JSON.stringify(sitio()), JSON.stringify(nueva, null, 1), JSON.stringify(mala), '{"v":1,"rev'), AHORA);
-    expect(r.datos).toEqual(nueva);
-    expect(r.malas).toHaveLength(2);
+  const rev = (dia: string) => ({ revision: `2026-12-${dia}T12:00:00-03:00`, revision_texto: `${dia} de diciembre` });
+
+  it('junta las filas en orden y salta las dañadas', () => {
+    const r = elegirDatos(
+      csv(
+        JSON.stringify({ ...sitio(), ...rev('29') }),
+        JSON.stringify({ ...rev('30'), aviso: 'Aviso nuevo.', fuentes: { nueva: ['Salud', '30 dic', 'https://www.minsal.cl/x'] } }),
+        JSON.stringify({ ...rev('31'), aviso: '<b>malo</b>' }),
+        JSON.stringify({ aviso: 'Sin fecha.' }),
+        JSON.stringify({ ...rev('28'), aviso: 'Viejo.' }),
+        '{"revision":"2026',
+      ),
+      AHORA,
+    );
+    expect(r.datos).toMatchObject({ ...rev('30'), aviso: 'Aviso nuevo.', viene: sitio().viene });
+    expect(Object.keys(r.datos!.fuentes as object)).toHaveLength(Object.keys(sitio().fuentes).length + 1);
+    expect(r.malas).toHaveLength(4);
+  });
+
+  it('un cambio sin datos completos antes no sirve', () => {
+    expect(elegirDatos(csv(JSON.stringify({ ...rev('30'), aviso: 'Solo esto.' })), AHORA).datos).toBeNull();
   });
 
   it('sin ninguna fila buena no devuelve datos', () => {
