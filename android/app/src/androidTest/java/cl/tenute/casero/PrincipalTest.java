@@ -27,7 +27,7 @@ public class PrincipalTest {
     private final UiDevice tel = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private ActivityScenario<Principal> app;
 
-    @Before public void abrir() throws Exception { red(true); app = ActivityScenario.launch(Principal.class); lista(); }
+    @Before public void abrir() throws Exception { red(true); app = ActivityScenario.launch(Principal.class); lista(); vaciar(); }
     @After public void cerrar() throws Exception { app.close(); red(true); }
 
     private String js(String c) throws Exception {
@@ -43,6 +43,8 @@ public class PrincipalTest {
         assertEquals(c, quiero, v);
     }
     private void lista() throws Exception { espera("String(document.querySelectorAll('.stall a').length)", "33"); }
+    /** La bolsa queda guardada en el teléfono, así que cada prueba parte sin lo que dejó la anterior. */
+    private void vaciar() throws Exception { js("localStorage.removeItem('bolsa-v1');location.reload()"); SystemClock.sleep(2500); lista(); }
     private void ir(String h) throws Exception { js("location.hash='" + h + "'"); espera("location.hash", "#" + h); SystemClock.sleep(400); }
     private void toca(String sel) throws Exception { js("document.querySelector('" + sel + "').click()"); SystemClock.sleep(500); }
     private void foto(String n) throws Exception {
