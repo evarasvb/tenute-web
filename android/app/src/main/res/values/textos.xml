@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Igual al nombre de la ficha: Google Play rechaza la app si no coinciden. -->
+    <string name="nombre">De dónde viene, casero</string>
+    <string name="compartir">Compartir mi bolsa</string>
+    <string name="sin_app">No hay una app para abrir ese enlace.</string>
+    <string name="sin_visor">Tu teléfono necesita actualizar “Android System WebView”. Toca aquí para hacerlo en Google Play y después vuelve a abrir la app.</string>
+</resources>

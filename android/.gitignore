@@ -1,0 +1,7 @@
+.gradle/
+build/
+salida/
+*.jks
+*.keystore
+bundletool.jar
+local.properties
