@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase';
 import { trackPurchaseEvent } from '@/lib/ga-events';
+import { notifyNewOrder } from '@/lib/order-notice';
 
 export async function POST(request: Request) {
   try {
@@ -192,6 +193,9 @@ export async function POST(request: Request) {
                 })),
                 shipping_cost: finalShippingCost,
         });
+
+    await notifyNewOrder(order);
+
     return NextResponse.json({ order: { ...order, items: orderItems } });
   } catch (error) {
     console.error('Unexpected error creating order:', error);
