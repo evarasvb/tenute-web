@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/revisar-panel.mjs && node scripts/cargar-silla-iso.mjs && node scripts/aplicar-precios.mjs && node scripts/aplicar-stock.mjs && node scripts/poner-fotos.mjs && node scripts/aplicar-textos.mjs && node scripts/corregir-4-productos.mjs && node scripts/publicar-12-productos.mjs && node scripts/corregir-fotos-31-dic.mjs && next build",
+    "build": "node scripts/revisar-panel.mjs && node scripts/cargar-silla-iso.mjs && node scripts/aplicar-precios.mjs && node scripts/aplicar-stock.mjs && node scripts/poner-fotos.mjs && node scripts/aplicar-textos.mjs && node scripts/corregir-4-productos.mjs && node scripts/publicar-12-productos.mjs && node scripts/corregir-fotos-31-dic.mjs && node scripts/publicar-conteo-31-dic.mjs && next build",
     "start": "next start",
     "lint": "next lint --no-cache",
     "audit:images": "tsx scripts/audit-product-images.ts",
