@@ -13,6 +13,9 @@ import {
   formatRUTOnChange,
   validateEmail,
 } from '@/lib/validators';
+import { track, type TrackingEvent } from '@/lib/tracking';
+
+const STEP_EVENTS: TrackingEvent[] = ['compra', 'envio', 'resumen'];
 
 function formatCLP(n: number) {
   return '$' + n.toLocaleString('es-CL');
@@ -113,6 +116,14 @@ export default function CheckoutClient() {
       router.push('/carro');
     }
   }, [items, step, orderResult, router, mounted]);
+
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    const event = STEP_EVENTS[step];
+    if (mounted && hasItems && event) track(event, { monto: totalPrice });
+    // Solo al cambiar de paso: el monto se lee una vez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, hasItems, step]);
 
   function validateStep0(): boolean {
     const errors: Record<string, string> = {};
@@ -272,6 +283,7 @@ export default function CheckoutClient() {
 
   async function placeOrder(paymentMethod: PaymentMethod) {
     setLoading(true);
+    track('pago', { detalle: paymentMethod, monto: grandTotal });
     setError('');
 
     try {
@@ -313,6 +325,7 @@ export default function CheckoutClient() {
       }
 
       const order = result.order;
+      track('pedido', { detalle: order.order_number, monto: grandTotal });
       setOrderResult({
         order_number: order.order_number,
         id: order.id,
@@ -339,6 +352,7 @@ export default function CheckoutClient() {
 
   async function placeOrderWithFlow() {
     setFlowLoading(true);
+    track('pago', { detalle: 'flow', monto: grandTotal });
     setError('');
 
     try {
@@ -380,6 +394,7 @@ export default function CheckoutClient() {
       }
 
       const order = orderResult.order;
+      track('pedido', { detalle: order.order_number, monto: grandTotal });
 
       // Now create the Flow payment
       const flowRes = await fetch('/api/flow/create-payment', {
@@ -419,6 +434,7 @@ export default function CheckoutClient() {
 
   async function placeOrderWithMercadoPago() {
     setMpLoading(true);
+    track('pago', { detalle: 'mercadopago', monto: grandTotal });
     setError('');
 
     try {
@@ -459,6 +475,7 @@ export default function CheckoutClient() {
       }
 
       const order = orderResult.order;
+      track('pedido', { detalle: order.order_number, monto: grandTotal });
 
       const mpItems = items.map((item) => ({
         title: item.name,

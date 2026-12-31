@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { track } from '@/lib/tracking';
 import Link from 'next/link';
 import type { Order } from '@/types';
 
@@ -37,6 +38,7 @@ export default function OrderDetailClient({ orderNumber, token }: { orderNumber:
       .then((data) => {
         if (data.order) {
           setOrder(data.order);
+          if (data.order.status === 'paid') track('pagado', { detalle: orderNumber, monto: data.order.total });
         } else {
           setError('Pedido no encontrado');
         }

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import Link from 'next/link';
+import { track } from '@/lib/tracking';
 
 export interface CartItem {
   id: string;
@@ -97,6 +98,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prev, { ...product, quantity }];
     });
     showToast(product.name, product.image_url);
+    track('agrega', { producto: product.slug, cantidad: quantity, monto: product.price * quantity });
   }, [showToast]);
 
   const removeItem = useCallback((id: string) => {
