@@ -6,6 +6,7 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import FloatingCartButton from '@/components/cart/FloatingCartButton';
 import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 import { FacebookPixel } from '@/components/FacebookPixel';
+import Tracking from '@/components/Tracking';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -44,6 +45,7 @@ export default function RootLayout({
           {children}
           <FloatingCartButton />
           <WhatsAppButton />
+          <Tracking />
         </CartProvider>
       </body>
     </html>

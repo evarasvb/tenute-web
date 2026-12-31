@@ -107,6 +107,16 @@ export default function PoliciesPage() {
             </ul>
           </section>
 
+          {/* Medición de visitas */}
+          <section className="card p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Medición de visitas</h2>
+            <p className="text-gray-700 text-sm leading-relaxed">
+              Para mejorar la tienda registramos qué productos se ven, qué se agrega al carro y desde dónde llega
+              la visita, con un número al azar que se guarda en tu navegador. Ese registro no incluye tu nombre,
+              teléfono, correo, RUT ni dirección. También usamos Google Analytics y Facebook para medir visitas.
+            </p>
+          </section>
+
           {/* Contact CTA */}
           <div className="text-center mt-8">
             <p className="text-gray-500 text-sm mb-3">¿Tienes dudas sobre tu pedido?</p>
